@@ -1,1 +1,14 @@
+# Directories to ignore
 data/ image/
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv/
+
+# IDE settings
+.vscode/

@@ -1,9 +1,7 @@
-import streamlit as st
 import requests
+import streamlit as st
 
-st.set_page_config(
-    page_title="Financial Inclusion Predictor",
-    layout="wide")
+st.set_page_config(page_title="Financial Inclusion Predictor", layout="wide")
 
 API_URL = "http://localhost:8000/predict"
 
@@ -16,7 +14,7 @@ st.write(
     "whether the individual is likely to have a bank account."
 )
 
-#st.divider()
+# st.divider()
 
 # Categorical options
 COUNTRIES = ["Rwanda", "Tanzania", "Kenya", "Uganda"]
@@ -35,7 +33,7 @@ RELATIONSHIPS = [
     "Child",
     "Parent",
     "Other relative",
-    "Other non-relatives"
+    "Other non-relatives",
 ]
 
 MARITAL_STATUSES = [
@@ -43,7 +41,7 @@ MARITAL_STATUSES = [
     "Single/Never Married",
     "Widowed",
     "Divorced/Seperated",
-    "Dont know"
+    "Dont know",
 ]
 
 EDUCATION_LEVELS = [
@@ -52,7 +50,7 @@ EDUCATION_LEVELS = [
     "No formal education",
     "Tertiary education",
     "Vocational/Specialised training",
-    "Other/Dont know/RTA"
+    "Other/Dont know/RTA",
 ]
 
 JOB_TYPES = [
@@ -65,89 +63,47 @@ JOB_TYPES = [
     "No Income",
     "Formally employed Government",
     "Government Dependent",
-    "Dont Know/Refuse to answer"
+    "Dont Know/Refuse to answer",
 ]
 
 
 # Input form
 with st.form("prediction_form"):
-
     st.subheader("Respondent Information")
 
     col1, col2 = st.columns(2)
 
     with col1:
+        country = st.selectbox("Country", COUNTRIES)
 
-        country = st.selectbox(
-            "Country",
-            COUNTRIES
-        )
+        year = st.selectbox("Survey Year", YEARS)
 
-        year = st.selectbox(
-            "Survey Year",
-            YEARS
-        )
+        location_type = st.selectbox("Location Type", LOCATION_TYPES)
 
-        location_type = st.selectbox(
-            "Location Type",
-            LOCATION_TYPES
-        )
+        cellphone_access = st.selectbox("Cellphone Access", CELLPHONE_ACCESS)
 
-        cellphone_access = st.selectbox(
-            "Cellphone Access",
-            CELLPHONE_ACCESS
-        )
+        household_size = st.number_input("Household Size", min_value=0, step=1)
 
-        household_size = st.number_input(
-            "Household Size",
-            min_value=0,
-            step=1
-        )
-
-        age_of_respondent = st.number_input(
-            "Age of Respondent",
-            min_value=0,
-            step=1
-        )
+        age_of_respondent = st.number_input("Age of Respondent", min_value=0, step=1)
 
     with col2:
+        gender_of_respondent = st.selectbox("Gender of Respondent", GENDERS)
 
-        gender_of_respondent = st.selectbox(
-            "Gender of Respondent",
-            GENDERS
-        )
+        relationship_with_head = st.selectbox("Relationship With Head", RELATIONSHIPS)
 
-        relationship_with_head = st.selectbox(
-            "Relationship With Head",
-            RELATIONSHIPS
-        )
+        marital_status = st.selectbox("Marital Status", MARITAL_STATUSES)
 
-        marital_status = st.selectbox(
-            "Marital Status",
-            MARITAL_STATUSES
-        )
+        education_level = st.selectbox("Education Level", EDUCATION_LEVELS)
 
-        education_level = st.selectbox(
-            "Education Level",
-            EDUCATION_LEVELS
-        )
-
-        job_type = st.selectbox(
-            "Job Type",
-            JOB_TYPES
-        )
+        job_type = st.selectbox("Job Type", JOB_TYPES)
 
     st.divider()
 
-    submitted = st.form_submit_button(
-        "Predict Bank Account Ownership",
-        use_container_width=True
-    )
+    submitted = st.form_submit_button("Predict Bank Account Ownership", use_container_width=True)
 
 
 # Send data to FastAPI
 if submitted:
-
     input_data = {
         "country": country,
         "year": year,
@@ -159,18 +115,12 @@ if submitted:
         "relationship_with_head": relationship_with_head,
         "marital_status": marital_status,
         "education_level": education_level,
-        "job_type": job_type
+        "job_type": job_type,
     }
 
     try:
-
         with st.spinner("Generating prediction..."):
-
-            response = requests.post(
-                API_URL,
-                json=input_data,
-                timeout=30
-            )
+            response = requests.post(API_URL, json=input_data, timeout=30)
 
             response.raise_for_status()
 
@@ -191,33 +141,19 @@ if submitted:
 
         # Display prediction
         if prediction == 1:
-
-            st.success(
-                "Individual has a bank account."
-            )
+            st.success("Individual has a bank account.")
 
         else:
-
-            st.warning(
-                "Individual does not have a bank account."
-            )
+            st.warning("Individual does not have a bank account.")
 
         # Display prediction metrics
         col1, col2 = st.columns(2)
 
         with col1:
-
-            st.metric(
-                label="Predicted Class",
-                value=prediction
-            )
+            st.metric(label="Predicted Class", value=prediction)
 
         with col2:
-
-            st.metric(
-                label="Classification Threshold",
-                value=f"{threshold * 100:.0f}%"
-            )
+            st.metric(label="Classification Threshold", value=f"{threshold * 100:.0f}%")
 
         # Display probabilities
         st.subheader("Prediction Probabilities")
@@ -225,45 +161,26 @@ if submitted:
         col1, col2 = st.columns(2)
 
         with col1:
-
-            st.metric(
-                label="Has Bank Account",
-                value=f"{account_probability * 100:.2f}%"
-            )
+            st.metric(label="Has Bank Account", value=f"{account_probability * 100:.2f}%")
 
         with col2:
-
-            st.metric(
-                label="No Bank Account",
-                value=f"{no_account_probability * 100:.2f}%"
-            )
+            st.metric(label="No Bank Account", value=f"{no_account_probability * 100:.2f}%")
 
         # Visualize probability distribution
         st.write("Probability Distribution")
 
         st.progress(account_probability)
 
-        st.caption(
-            "Probability of having a bank account"
-        )
+        st.caption("Probability of having a bank account")
 
     except requests.exceptions.ConnectionError:
-
-        st.error(
-            "Could not connect to the prediction API. "
-            "Ensure that FastAPI is running."
-        )
+        st.error("Could not connect to the prediction API. Ensure that FastAPI is running.")
 
     except requests.exceptions.HTTPError as e:
-
-        st.error(
-            f"API returned an error: {e.response.text}"
-        )
+        st.error(f"API returned an error: {e.response.text}")
 
     except requests.exceptions.RequestException as e:
-
         st.error(f"Request failed: {e}")
 
     except (KeyError, ValueError, TypeError) as e:
-
         st.error(f"Invalid API response: {e}")

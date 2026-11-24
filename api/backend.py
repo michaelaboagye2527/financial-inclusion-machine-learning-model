@@ -1,39 +1,30 @@
+import sys
+from pathlib import Path
+from typing import Literal
+
 import joblib
 import pandas as pd
 from fastapi import FastAPI, HTTPException
-
-
-from pydantic import BaseModel, Field, ConfigDict
-from typing import Literal
-
-import sys
-from pathlib import Path
+from pydantic import BaseModel, ConfigDict, Field
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE_DIR / "training"))
 
-from custom_model import ThresholdXGBClassifier
 
-MODEL_PATH = BASE_DIR / "models" / "xgb_model2.joblib"
+MODEL_PATH = BASE_DIR / "models" / "xgb_model3.joblib"
 model = joblib.load(MODEL_PATH)
 
 app = FastAPI(
     title="financial-inclusion-machine-learning-model-API",
     description="API for serving machine learning predictions",
-    version="1.0.0"
+    version="1.0.0",
 )
 
 
 class PredictionRequest(BaseModel):
-
     model_config = ConfigDict(extra="forbid")
 
-    country: Literal[
-        "Rwanda",
-        "Tanzania",
-        "Kenya",
-        "Uganda"
-    ]
+    country: Literal["Rwanda", "Tanzania", "Kenya", "Uganda"]
 
     year: Literal["2016", "2017", "2018"]
 
@@ -41,62 +32,51 @@ class PredictionRequest(BaseModel):
 
     cellphone_access: Literal["Yes", "No"]
 
-    household_size: int = Field(
-        ge=1,
-        le=21,
-        description="Household size must be between 1 and 21"
-    )
+    household_size: int = Field(ge=1, le=21, description="Household size must be between 1 and 21")
 
-    age_of_respondent: int = Field(
-        ge=16,
-        le=100,
-        description="Age must be between 16 and 100"
-    )
+    age_of_respondent: int = Field(ge=16, le=100, description="Age must be between 16 and 100")
 
     gender_of_respondent: Literal["Female", "Male"]
 
     relationship_with_head: Literal[
-    "Head of Household",
-    "Spouse",
-    "Child",
-    "Parent",
-    "Other relative",
-    "Other non-relatives"
-]
+        "Head of Household", "Spouse", "Child", "Parent", "Other relative", "Other non-relatives"
+    ]
 
     marital_status: Literal[
-    "Married/Living together",
-    "Single/Never Married",
-    "Widowed",
-    "Divorced/Seperated",
-    "Dont know"
-]
+        "Married/Living together",
+        "Single/Never Married",
+        "Widowed",
+        "Divorced/Seperated",
+        "Dont know",
+    ]
 
     education_level: Literal[
-    "Primary education",
-    "Secondary education",
-    "No formal education",
-    "Tertiary education",
-    "Vocational/Specialised training",
-    "Other/Dont know/RTA"
-]
+        "Primary education",
+        "Secondary education",
+        "No formal education",
+        "Tertiary education",
+        "Vocational/Specialised training",
+        "Other/Dont know/RTA",
+    ]
 
     job_type: Literal[
-    "Self employed",
-    "Informally employed",
-    "Farming and Fishing",
-    "Remittance Dependent",
-    "Formally employed Private",
-    "Other Income",
-    "No Income",
-    "Formally employed Government",
-    "Government Dependent",
-    "Dont Know/Refuse to answer"
-]
+        "Self employed",
+        "Informally employed",
+        "Farming and Fishing",
+        "Remittance Dependent",
+        "Formally employed Private",
+        "Other Income",
+        "No Income",
+        "Formally employed Government",
+        "Government Dependent",
+        "Dont Know/Refuse to answer",
+    ]
+
 
 @app.get("/")
 def home():
     return {"message": "ML Prediction API is running"}
+
 
 @app.post("/predict")
 def predict(data: PredictionRequest):
@@ -118,54 +98,18 @@ def predict(data: PredictionRequest):
 
         # Generate prediction label
         prediction_label = (
-            "Has a bank account"
-            if prediction == 1
-            else "Does not have a bank account"
+            "Has a bank account" if prediction == 1 else "Does not have a bank account"
         )
 
         return {
             "prediction": prediction,
             "prediction_label": prediction_label,
-
             "probabilities": {
                 "has_bank_account": round(account_probability, 4),
-                "no_bank_account": round(no_account_probability, 4)
+                "no_bank_account": round(no_account_probability, 4),
             },
-
-            "classification_threshold": 0.40
+            "classification_threshold": 0.40,
         }
 
     except Exception as e:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Prediction failed: {str(e)}"
-        )
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        raise HTTPException(status_code=500, detail=f"Prediction failed: {str(e)}")

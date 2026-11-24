@@ -2,8 +2,7 @@
 
 # import libraries
 import pandas as pd
-from sklearn.preprocessing import LabelEncoder
-from sklearn.preprocessing import MinMaxScaler
+from sklearn.preprocessing import LabelEncoder, MinMaxScaler
 
 
 def preprocess_data(data):
@@ -11,9 +10,7 @@ def preprocess_data(data):
     le = LabelEncoder()
 
     # Convert numerical labels from interger to float
-    float_array = data[["household_size", "age_of_respondent", "year"]].values.astype(
-        float
-    )
+    float_array = data[["household_size", "age_of_respondent", "year"]].values.astype(float)
 
     # convert categorical features to One Hot Encoding
     categ = [

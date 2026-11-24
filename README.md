@@ -1,7 +1,6 @@
 # FInancial Inclusion Machine Learning Model
 
-A machine learning application that predicts whether an individual is
-likely to have a bank account, using demographic, household, location,
+A machine learning application that predicts whether an individual is likely to have a bank account, using demographic, household, location,
 and socioeconomic information from survey data.
 
 ## Table of Contents
@@ -27,22 +26,16 @@ and socioeconomic information from survey data.
 
 ## Project Overview
 
-Access to formal financial services can help individuals save securely,
-manage financial risks, and participate in economic opportunities.
-However, some people remain outside the formal banking system, and
-financial institutions may have limited information with which to
+Access to formal financial services can help individuals save securely, manage financial risks, and participate in economic opportunities.
+However, some people remain outside the formal banking system, and financial institutions may have limited information with which to
 understand their needs.
 
-This project aims to build a machine learning application that predicts
-bank account ownership from survey information. The longer-term goal is
-to package the selected model in a reusable, production-oriented
-application with an API, a user-friendly web interface,
+This project aims to build a machine learning application that predicts bank account ownership from survey information. The longer-term goal is
+to package the selected model in a reusable, production-oriented application with an API, a user-friendly web interface,
 containerization, automated testing and deployment, and cloud hosting.
 
-The project can support analysis of financial inclusion patterns and
-help inform the design of accessible financial products. A prediction is
-an estimate, not proof of a person's financial status or
-creditworthiness.
+The project can support analysis of financial inclusion patterns and help inform the design of accessible financial products. A prediction is
+an estimate, not proof of a person's financial status or creditworthiness.
 
 ## Objectives
 
@@ -51,42 +44,29 @@ creditworthiness.
 -   Select a model using appropriate evaluation metrics and validation.
 -   Save the trained model and preprocessing steps for reuse.
 -   Expose predictions through an API.
--   Provide a web interface for submitting input data and viewing
-    predictions.
+-   Provide a web interface for submitting input data and viewing predictions.
 -   Package the application and dependencies with Docker.
 -   Set up CI/CD to automate quality checks and deployment.
--   Deploy the application to Google Cloud with appropriate monitoring
-    and security.
+-   Deploy the application to Google Cloud with appropriate monitoring and security.
 
 ## Project Workflow
 
-1.  **Data preparation:** inspect the dataset, validate data types,
-    handle missing values, examine class balance, and prepare
+1.  **Data preparation:** inspect the dataset, validate data types, handle missing values, examine class balance, and prepare
     categorical and numerical features.
-2.  **Exploratory data analysis:** investigate distributions and
-    relationships between the input variables and the target.
-3.  **Model building:** train and compare suitable classification
-    algorithms using a reproducible validation strategy.
-4.  **Model evaluation:** compare performance using metrics suited to
-    the task and the consequences of different errors.
-5.  **Model persistence:** save the fitted preprocessing pipeline and
-    model so they can be loaded for inference.
-6.  **API development:** build an endpoint that validates input and
-    returns a prediction.
-7.  **Web interface:** provide a simple way for users to submit inputs
-    and view results.
+2.  **Exploratory data analysis:** investigate distributions and relationships between the input variables and the target.
+3.  **Model building:** train and compare suitable classification algorithms using a reproducible validation strategy.
+4.  **Model evaluation:** compare performance using metrics suited to the task and the consequences of different errors.
+5.  **Model persistence:** save the fitted preprocessing pipeline and model so they can be loaded for inference.
+6.  **API development:** build an endpoint that validates input and returns a prediction.
+7.  **Web interface:** provide a simple way for users to submit inputs and view results.
 8.  **Containerization:** package the application in a Docker image.
-9.  **CI/CD:** automate tests and build checks, and deploy approved
-    changes.
-10.  **Cloud deployment:** host the application on Google Cloud and
-     verify reliability, security, and operational behavior.
+9.  **CI/CD:** automate tests and build checks, and deploy approved changes.
+10.  **Cloud deployment:** host the application on Google Cloud and verify reliability, security, and operational behavior.
 
 ## Dataset Description
 
-The dataset contains survey-level information about respondents,
-including country, survey year, household characteristics, cellphone
-access, education, and employment. Confirm the dataset's source,
-licence, and permitted uses before redistributing it.
+The dataset contains survey-level information about respondents, including country, survey year, household characteristics, cellphone
+access, education, and employment. Confirm the dataset's source, license, and permitted uses before redistributing it.
 
 -----------------------------------------------------------------------
 
@@ -136,41 +116,32 @@ Before training, check:
 
 ## Target Variable
 
-The prediction target is whether the respondent has a bank account. The
-target column is not included in the feature list supplied above, so
-confirm its exact column name and values from the actual dataset before
-building the pipeline.
+The prediction target is whether the respondent has a bank account. The target column is not included in the feature list supplied above, so
+confirm its exact column name and values from the actual dataset before building the pipeline.
 
-For a binary classification task, the target is commonly encoded as two
-classes, such as Yes/No or 1/0. Do not assume the encoding until it has
+For a binary classification task, the target is commonly encoded as two classes, such as Yes/No or 1/0. Do not assume the encoding until it has
 been checked in the source data.
 
-The model should return a predicted class and, if supported, a
-probability or confidence score. A probability should not be presented
-as certainty.
+The model should return a predicted class and prediction probability.
 
 ## Technology Stack
 
-The following tools are intended for the project; update this list to
-reflect the technologies actually implemented.
+The following tools are intended for the project; update this list to reflect the technologies actually implemented.
 
 -   **Language:** Python
 -   **Data analysis:** pandas, NumPy
--   **Machine learning:** scikit-learn and any additional libraries used
-    for experiments
--   **Model persistence:** joblib or an equivalent supported format
--   **API:** FastAPI or Flask
--   **Web interface:** Streamlit or another selected framework
+-   **Machine learning:** scikit-learn and any additional libraries used for experiments
+-   **Model persistence:** joblib 
+-   **API:** FastAPI
+-   **Web interface:** Streamlit 
 -   **Containerization:** Docker
--   **CI/CD:** GitHub Actions or another CI/CD platform
+-   **CI/CD:** GitHub Actions 
 -   **Cloud hosting:** Google Cloud
--   **Testing and code quality:** pytest, plus linting and formatting
-    tools as appropriate
+-   **Testing and code quality:** pytest, plus linting and formatting tools as appropriate
 
 ## Project Structure
 
-A suggested repository layout is shown below. Adjust it to match your
-implementation.
+A suggested repository layout is shown below. Adjust it to match your implementation.
 
 ``` text
 project_financial_inclusion/
@@ -227,8 +198,6 @@ training/	Contains model development, experimentation and training code.
 
 ### 1. Clone the repository
 
-Replace the placeholder URL with the actual repository URL.
-
 ``` bash
 git clone https://github.com/michaelaboagye2527/financial-inclusion-machine-learning-model.git
 
@@ -253,15 +222,12 @@ This command automatically creates a virtual environment (if one doesn't exist) 
 
 ### 4. Add the dataset
 
-Place the dataset in the expected local data directory or configure the
-project to read it from an approved storage location. Do not commit
-private or restricted data to source control. Update the training
-configuration to point to the correct file and target column.
+- Place the dataset in the expected local data directory or configure the project to read it from an approved storage location. 
+- Do not commit private or restricted data to source control. 
+- Update the training configuration to point to the correct file and target column.
+- This is a suggested command; it will work only after the corresponding module and configuration have been created.
 
 
-
-This is a suggested command; it will work only after the corresponding
-module and configuration have been created.
 
 ## Model Development Workflow
 
@@ -270,16 +236,13 @@ module and configuration have been created.
 Use a reproducible preprocessing pipeline. Typical steps include:
 
 -   Separating the target from the input features.
--   Splitting data into training and test sets before fitting
-    preprocessing transformations.
+-   Splitting data into training and test sets before fitting preprocessing transformations.
 -   Imputing missing numerical and categorical values.
 -   Encoding categorical features.
 -   Scaling numerical features when required by the chosen algorithm.
--   Keeping preprocessing and the estimator together in a scikit-learn
-    `Pipeline` or equivalent.
+-   Keeping preprocessing and the estimator together in a scikit-learn `Pipeline`.
 
-Fit transformations on training data only. Apply the fitted
-transformations to validation, test, and production data without
+Fit transformations on training data only. Apply the fitted transformations to validation, test, and production data without
 refitting them.
 
 ### Candidate algorithms
@@ -289,40 +252,30 @@ Potential baseline and comparison models include:
 -   Logistic Regression
 -   Decision Tree Classifier
 -   Random Forest Classifier
--   Gradient boosting models, such as HistGradientBoosting or other
-    libraries if included in the environment
+-   Gradient boosting models
 
-Choose algorithms based on experimental results, maintainability,
-inference requirements, and explainability needs. Do not select a model
-based on accuracy alone.
+Algorithms are chosen based on experimental results, maintainability, inference requirements. Do not select a model based on accuracy alone.
 
 ### Evaluation
 
 Use a held-out test set and, where appropriate, cross-validation.
+
 Consider:
 
--   **Precision:** among respondents predicted to have an account, the
-    proportion who actually do.
--   **Recall:** among respondents who have an account, the proportion
-    identified by the model.
+#### Metrics
+-   **Precision:** among respondents predicted to have an account, the proportion who actually do.
+-   **Recall:** among respondents who have an account, the proportion identified by the model.
 -   **F1-score:** the harmonic mean of precision and recall.
--   **ROC-AUC:** how well scores rank positive cases above negative
-    cases across thresholds.
--   **Confusion matrix:** counts of true positives, true negatives,
-    false positives, and false negatives.
--   **Accuracy:** overall proportion of correct predictions; interpret
-    carefully if the classes are imbalanced.
+-   **ROC-AUC:** how well scores rank positive cases above negative cases across thresholds.
+-   **Confusion matrix:** counts of true positives, true negatives, false positives, and false negatives.
+-   **Accuracy:** overall proportion of correct predictions; interpret carefully if the classes are imbalanced.
 
-Record the validation approach, selected features, preprocessing
-choices, model parameters, random seed, and results. Report actual
-measured scores only after experiments have been run.
+Record the validation approach, selected features, preprocessing choices, model parameters, random seed, and results. Report actual measured scores only after experiments have been run.
 
 ### Save the full inference pipeline
 
-Save the fitted preprocessing and model together where possible, rather
-than saving the estimator alone. This helps ensure production
-predictions use the same feature transformations as training. Only load
-trusted model artifacts, because formats such as pickle and joblib can
+Save the fitted preprocessing and model together where possible, rather than saving the estimator alone. This helps ensure production 
+predictions use the same feature transformations as training. Only load trusted model artifacts, because formats such as pickle and `joblib` can
 execute code when loading untrusted files.
 
 ## API and Web Application
@@ -335,31 +288,37 @@ The API should:
 -   Validate required fields, data types, and allowed categories.
 -   Apply the same preprocessing used during training.
 -   Return the predicted class and, where appropriate, a probability.
--   Return clear validation errors without exposing secrets or internal
-    stack traces.
+-   Return clear validation errors without exposing secrets or internal stack traces.
 -   Include health/readiness checks and automated tests.
 
-Example response shape (illustrative only):
+Example response shape:
 
 ``` json
 {
-  "prediction": "Yes",
-  "probability": 0.82
+  "prediction": 0,
+  "prediction_label": "Does not have a bank account"
+  "probability": {"has_bank_account":0.0221,
+                    "no_bank_account":0.9779},
+  "classification_threshold":0.4
 }
 ```
 
-The values above are examples, not results from a trained model. Define
-the actual response schema and class labels in the implementation.
+
 
 ### Web interface
 
-The interface should make it easy to enter respondent information,
-submit a request, and understand the returned prediction. It should
-explain that the result is an estimate and should not imply that an
+- The interface should make it easy to enter respondent information,
+submit a request, and understand the returned prediction. 
+
+- It should explain that the result is an estimate and should not imply that an
 individual is financially trustworthy or eligible for credit based
 solely on this model.
 
-## Dockerization
+
+
+
+
+## Dockerization (CONTINUE FROM HERE)
 
 Docker can package the API, web interface, runtime, and dependencies
 into a reproducible image. A production Docker setup should use a
@@ -459,11 +418,11 @@ governance, and regulatory review.
 
 ## Author
 
-**Project:** Financial Inclusion Machine Learning Model
+**Project:** Financial Inclusion Machine Learning Model Application
 
 **Author:** Michael Aboagye.
 
-**Repository:** .
+**Repository:** 
 
 **Deployment:** {Add the live application URL once deployment is complete}.
 

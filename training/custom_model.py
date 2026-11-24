@@ -1,6 +1,4 @@
-
 class ThresholdXGBClassifier:
-
     def __init__(self, trained_pipeline, threshold=0.40):
         self.pipeline = trained_pipeline
         self.threshold = threshold
