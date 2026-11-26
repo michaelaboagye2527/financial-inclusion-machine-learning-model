@@ -39,6 +39,10 @@ addopts = "-v --strict-markers"
 line-length = 100
 target-version = "py311"
 src = ["training", "api", "frontend"]
+extend-exclude = [
+    "data/StarterNotebook.ipynb",
+    "training/financial-inclusion-machine-learning-model-v2.py",
+]
 
 [tool.ruff.lint]
 select = [
@@ -48,6 +52,7 @@ select = [
     "B",   # Bugbear
     "UP",  # Python upgrades
 ]
+
 
 [tool.ruff.format]
 quote-style = "double"

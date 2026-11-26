@@ -1,4 +1,4 @@
-# FInancial Inclusion Machine Learning Model
+# Financial Inclusion Machine Learning Model
 
 A machine learning application that predicts whether an individual is likely to have a bank account, using demographic, household, location,
 and socioeconomic information from survey data.
@@ -263,6 +263,7 @@ Use a held-out test set and, where appropriate, cross-validation.
 Consider:
 
 #### Metrics
+
 -   **Precision:** among respondents predicted to have an account, the proportion who actually do.
 -   **Recall:** among respondents who have an account, the proportion identified by the model.
 -   **F1-score:** the harmonic mean of precision and recall.
@@ -296,9 +297,11 @@ Example response shape:
 ``` json
 {
   "prediction": 0,
-  "prediction_label": "Does not have a bank account"
-  "probability": {"has_bank_account":0.0221,
-                    "no_bank_account":0.9779},
+  "prediction_label": "Does not have a bank account",
+  "probability": {
+    "has_bank_account": 0.0221,
+    "no_bank_account": 0.9779
+  },
   "classification_threshold":0.4
 }
 ```
@@ -308,121 +311,93 @@ Example response shape:
 ### Web interface
 
 - The interface should make it easy to enter respondent information,
-submit a request, and understand the returned prediction. 
+  submit a request, and understand the returned prediction. 
 
 - It should explain that the result is an estimate and should not imply that an
-individual is financially trustworthy or eligible for credit based
-solely on this model.
+  individual is financially trustworthy or eligible for credit based
+  solely on this model.
 
 
+## Dockerization
 
+Dockerization is part of the planned deployment workflow. The application should be packaged so that the API, frontend, model artifact, and required dependencies can run consistently across environments.
 
+A two-service setup is a suitable next step:
 
-## Dockerization (CONTINUE FROM HERE)
+- **FastAPI backend:** serves predictions on port `8000`.
+- **Streamlit frontend:** provides the user interface on port `8501` and sends requests to the backend.
 
-Docker can package the API, web interface, runtime, and dependencies
-into a reproducible image. A production Docker setup should use a
-suitable base image, install pinned dependencies, avoid running as root
-where feasible, exclude local data and secrets from the image, and
-configure the service through environment variables.
-
-After creating the `Dockerfile`, a typical build and run workflow is:
-
-``` bash
-docker build -t bank-account-prediction .
-docker run --rm -p 8000:8000 bank-account-prediction
-```
-
-These commands are examples. Adjust the image name, port, and startup
-command to the application configuration.
+The Docker and Docker Compose configuration, image publishing, and end-to-end container verification should be documented here once completed. These steps are not yet marked as completed.
 
 ## CI/CD
 
-The CI/CD pipeline can be configured to run when code is pushed or a
-pull request is opened. Suggested stages:
+The intended CI/CD workflow is to run automated quality checks whenever changes are pushed to GitHub or a pull request is opened.
 
-1.  Install dependencies.
-2.  Run formatting or lint checks.
-3.  Run unit and API tests.
-4.  Validate preprocessing and model-loading behavior.
-5.  Build the Docker image.
-6.  Publish the image to an approved registry.
-7.  Deploy to the target environment after required checks and
-    approvals.
-8.  Run a post-deployment health check.
+Planned checks include:
 
-Keep credentials in the CI/CD platform's secret manager or use workload
-identity where supported. Never commit cloud credentials, API keys, or
-other secrets to the repository.
+- Install the locked project dependencies with `uv`.
+- Run Ruff checks for linting and formatting.
+- Run the automated test suite with `pytest`.
+- Build and verify the application image before deployment.
+
+The CI workflow and its successful execution should be confirmed before this section is considered complete.
 
 ## Google Cloud Deployment
 
-The final hosting service should be chosen based on the application's
-requirements. For a containerized HTTP API, Google Cloud Run may be a
-suitable option; other Google Cloud services may be appropriate
-depending on networking, scaling, and operational needs.
+Google Cloud hosting is a future deployment stage. Before deployment, the containerized application should be tested end to end, the model artifact should be available to the running service, and configuration such as API URLs and environment variables should be supplied securely.
 
-Deployment checklist:
+No live Google Cloud deployment is claimed at this stage.
 
--   Configure the Google Cloud project and required APIs.
--   Build and store the container image in an approved registry.
--   Configure service identity and least-privilege permissions.
--   Set environment variables and secrets securely.
--   Configure request limits, scaling, logging, and monitoring.
--   Deploy the container and verify health checks.
--   Test valid, invalid, and edge-case requests.
--   Document how to roll back a faulty release.
+## Evaluation Metrics
 
-Do not include credentials, private dataset records, or personally
-identifiable information in logs. Cloud deployment is a planned stage
-until a working deployment URL and successful checks are available.
+The project evaluates a binary classification model. Relevant metrics include precision, recall, F1-score, ROC-AUC, the confusion matrix, and accuracy. The final README should include measured test-set results once the evaluation has been rerun and the final model version has been confirmed.
+
+The API currently uses a classification threshold of `0.40`. This threshold determines how predicted probabilities are converted into class predictions; it does not change the underlying predicted probabilities.
 
 ## Responsible Use and Limitations
 
-This project relates to financial inclusion and uses personal and
-socioeconomic survey attributes. Its predictions may be affected by data
-quality, historical inequalities, sampling limitations, and differences
-between countries or survey years.
+- The output is a statistical prediction based on the information supplied to the model. It is not proof of an individual's financial status.
+- The prediction should not be used on its own to determine creditworthiness, loan eligibility, or access to financial services.
+- Survey data may contain sampling limitations, missing information, measurement errors, and historical patterns that do not represent every individual or current conditions.
+- Model performance should be evaluated across relevant groups and monitored for changes in data and performance before any real-world use.
+- Users should avoid submitting personally identifiable or confidential information unless the application has appropriate safeguards and a lawful basis for processing it.
 
--   Treat outputs as decision-support estimates, not definitive
-    statements about a person.
--   Do not use this model as the sole basis for credit approval,
-    pricing, exclusion, or other consequential financial decisions.
--   Assess performance across relevant demographic and geographic
-    groups, where lawful and appropriate.
--   Review whether variables such as gender, age, location, marital
-    status, or education introduce unfair or unjustified differences.
--   Protect survey data and follow the dataset licence, privacy
-    obligations, and applicable laws.
--   Monitor changes in input distributions and model performance after
-    deployment.
--   Provide a way to review errors and challenge consequential outcomes
-    if the model is used in a real process.
+## Project Status
 
-Predicting bank account ownership is not the same as predicting
-creditworthiness or default risk. Any use for credit-risk assessment
-would require a separately defined target, suitable data, validation,
-governance, and regulatory review.
+The project has progressed from model experimentation toward a reusable prediction application. The following reflects the work discussed and implemented so far; items that still need verification are identified separately.
 
+### Completed or implemented
 
+- Developed a bank-account ownership classification model using the survey features described above.
+- Saved the trained inference pipeline as a joblib artifact. The latest API version discussed loads `models/xgb_model3.joblib`.
+- Implemented a custom `ThresholdXGBClassifier` wrapper to keep the prediction pipeline and its classification threshold together.
+- Set the prediction threshold to `0.40`.
+- Built a FastAPI `/predict` endpoint. The latest version validates input fields with Pydantic, including allowed categorical values and numeric constraints.
+- Added prediction output fields for the predicted class, human-readable label, class probabilities, and the classification threshold.
+- Started a Streamlit frontend implementation with form inputs for respondent information and a request to the API.
+- Set up the project to use `uv` for dependency management.
+
+### Still to verify or complete
+
+- Run the latest API and Streamlit versions together and confirm a complete user-to-prediction workflow.
+- Finalize and run automated tests for the model, API validation, and prediction responses.
+- Add and verify the GitHub Actions CI workflow, including dependency installation, Ruff checks, and pytest.
+- Build and test Docker images, then verify the multi-service setup with Docker Compose.
+- Publish versioned container images to a registry if required.
+- Deploy the application to Google Cloud and verify its availability, configuration, security, and operational behavior.
+- Record final evaluation metrics from the confirmed model and test dataset.
 
 ## Future Improvements
 
--   Add experiment tracking and model versioning.
--   Add explainability tools to help interpret model behavior.
--   Add subgroup performance and fairness assessments.
--   Monitor data drift and prediction quality.
--   Automate model and API tests in CI.
--   Document API usage with an OpenAPI specification.
--   Establish model release, rollback, and retraining procedures.
+- Add clear model evaluation results and explain the implications of the selected classification threshold.
+- Improve automated test coverage for valid requests, invalid categories, missing fields, and model-loading errors.
+- Add API health and readiness endpoints.
+- Improve application configuration so the frontend can use the correct API URL in local, container, and cloud environments.
+- Add monitoring and a process for detecting changes in incoming data and model performance.
+- Review model performance across relevant demographic and geographic groups.
 
 ## Author
 
-**Project:** Financial Inclusion Machine Learning Model Application
+**Michael Ohene Aboagye**
 
-**Author:** Michael Aboagye.
-
-**Repository:** 
-
-**Deployment:** {Add the live application URL once deployment is complete}.
-
+GitHub: [michaelaboagye2527](https://github.com/michaelaboagye2527)

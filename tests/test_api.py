@@ -2,10 +2,10 @@
 """API quality tests for the financial inclusion ML application."""
 
 import pytest
-from fastapi.testclient import TestClient
 
 # directory.app (api.backend) is the FastAPI application module
 from api.backend import app
+from fastapi.testclient import TestClient
 
 
 @pytest.fixture(scope="module")

@@ -28,7 +28,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.14"
+          python-version-file: "pyproject.toml"
 
       # 3. Install uv
       - name: Install uv
@@ -51,7 +51,7 @@ jobs:
 
       # 7. Check dependency compatibility
       - name: Check dependencies
-        run: uv run pip check
+        run: uv pip check
 
       # 8. Run automated tests
       - name: Run Pytest

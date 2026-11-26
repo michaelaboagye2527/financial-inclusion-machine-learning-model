@@ -1,18 +1,33 @@
 ## Financial-Inclusion-Machine-Learning-Model
 
-
-# loading python packages.
 import numpy as np
 import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import LabelEncoder, StratifiedKFold,GridSearchCV
 
-# ## Data Loading and inspection
 
+from sklearn.compose import ColumnTransformer
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.impute import SimpleImputer
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import classification_report, confusion_matrix, f1_score, roc_auc_score
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.feature_selection import RFECV
+ 
+
+from sklearn.ensemble import RandomForestClassifier
+from xgboost import XGBClassifier
+
+
+import joblib
+import custom_model
+import importlib
+from custom_model import ThresholdXGBClassifier
 
 # load the training and testing dataset
 train_set = pd.read_csv("../data/train.csv")
 test_set = pd.read_csv("../data/test.csv")
-
-
 train_set["year"] = train_set["year"].astype("str")
 test_set["year"] = test_set["year"].astype("str")
 
@@ -35,7 +50,6 @@ cols = [
 
 
 # Exploratory data analysis on numerical data `training dataset`
-
 
 num = train_set.select_dtypes(["int", "float"])  # selects only columns with numerical data
 
@@ -66,16 +80,6 @@ cols_test = [
     "education_level",
     "job_type",
 ]
-
-
-# ## Preparing data for model training.
-#
-# It includes:
-# - re-ordering columns.
-# - seperating dependent variable from the independent variable in the training dataset.
-# - spliting the dataset into training and testing sets.
-
-
 # filtering and re-ordering the column fields for model building purpose
 train_cols = [
     "country",
@@ -109,44 +113,16 @@ test_cols = [
 testing_set1 = test_set[test_cols]
 training_set1 = train_set[train_cols]
 
-# Separate training features from target
-# creating X_train, y_train and X_test variables
 
 X = training_set1.drop(["bank_account"], axis=1)
 y = training_set1["bank_account"]
 X_test = testing_set1
 
-
-from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import LabelEncoder
-
-# set label encoder on y variable
 le = LabelEncoder()
 y = le.fit_transform(y)
-
-# splits the data into training and testing dataset
-# with ratio of 70:30
-# stratification will be implemented to ensure balanced data distribution
 X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.3, stratify=y, random_state=42
 )
-
-
-# ## Machine learning pipeline
-# The cells below sets up a pipeline to handle missing data, standardize columns and fit a supervised model.
-
-
-# Using sklearn Pipeline package and transformers.
-
-from sklearn.compose import ColumnTransformer
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.impute import SimpleImputer
-from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import classification_report, confusion_matrix, f1_score
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
-
-# columns list for the training set
 
 categ_cols1 = [
     "country",
@@ -201,10 +177,6 @@ print(classification_report(y_test, predictions1))
 print("Logistics regression accuracy score: ", accuracy_score)
 print("f1 score: ", f1)
 
-# ### FInding the best classifier by  using `Pipeline and GridSearch`
-
-
-from sklearn.model_selection import GridSearchCV
 
 #  Create a baseline pipeline with a placeholder estimator
 pipeline_01 = Pipeline(
@@ -231,11 +203,11 @@ grid_search.fit(X_train, y_train)
 print("Best Model & Params:", grid_search.best_params_)
 print("Best Score (f1-score):", grid_search.best_score_)
 
-# The best pipeline is already fitted and ready to predict!- MODEL2
+
 best_pipeline = grid_search.best_estimator_
 predictions2 = best_pipeline.predict(X_test)
 
-from sklearn.metrics import classification_report
+
 
 print("logistics regression model  evaluation: ")
 print(confusion_matrix(y_test, predictions1))
@@ -245,26 +217,8 @@ print("logistics regression with Gridsearch & Cross validation: ")
 print(confusion_matrix(y_test, predictions2))
 print(classification_report(y_test, predictions2))
 
-# ## Feature selection pipeline - `Recursive Feature Selection with Cross-validation`
-#
-# This pipeline combines three main stages:
-# 1. preprocess — transforms your input data.
-# 2. select — uses RFECV (Recursive Feature Elimination with Cross-Validation) to select useful features.
-# 3. model — trains a final Logistic Regression model using the selected features.
-#
-
-
-# creating mixed pipeline , includes numeric and categorical column transformation
-from sklearn.compose import ColumnTransformer
-from sklearn.feature_selection import RFECV
-from sklearn.impute import SimpleImputer
-from sklearn.linear_model import LogisticRegression
-from sklearn.model_selection import StratifiedKFold
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder
-
 cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
-# preprocessor defined in IN[41] (cell 41)
+
 mixed_pipeline = Pipeline(
     [
         ("preprocess", preprocessor),
@@ -287,35 +241,25 @@ mixed_pipeline = Pipeline(
 mixed_pipeline.fit(X_train, y_train)
 predictions3 = mixed_pipeline.predict(X_test)
 
-from sklearn.metrics import classification_report, confusion_matrix
 
-print("Logistic regression with Recurcisve Feature Selection & CV")
+print("Logistic regression with RFECV")
 print(confusion_matrix(y_test, predictions3))
 print(classification_report(y_test, predictions3))
-
-
-# ## Model Evaluation - `f1 score, classification matrix, confusion matrix, ROC Curve`
-
-
-from sklearn.metrics import classification_report, confusion_matrix, f1_score, roc_auc_score
-
-# model evaluation reports
-
 
 classification_report1 = classification_report(y_test, predictions1)
 classification_report2 = classification_report(y_test, predictions2)
 classification_report3 = classification_report(y_test, predictions3)
 
 print(
-    "classification report for logistics regression model: ",
+    "classification report for logistics: ",
     "\n",
     classification_report1,
     "\n",
-    "classification report for logistics regression with Gridsearch & Cross validation: ",
+    "classification report for logistics with Gridsearch & CV: ",
     "\n",
     classification_report2,
     "\n",
-    "classification report for Logistic regression with Recurcisve Feature Selection & CV: ",
+    "classification report for Logistic with RFECV: ",
     "\n",
     classification_report3,
     "\n",
@@ -327,11 +271,11 @@ conf_matrix2 = confusion_matrix(y_test, predictions2)
 conf_matrix3 = confusion_matrix(y_test, predictions3)
 
 print(
-    "confusion matrix for logistics regression model: ",
+    "confusion matrix for logistics: ",
     "\n",
     confusion_matrix(y_test, predictions1),
     "\n",
-    "confusion matrix for logistics regression with Gridsearch & Cross validation: ",
+    "confusion matrix for logistics regression with Gridsearch & cv: ",
     "\n",
     confusion_matrix(y_test, predictions2),
     "\n",
@@ -351,21 +295,16 @@ print(
     "ROC , AUC for logistics regression model:",
     roc_auc_score(y_test, predictions1),
     "\n",
-    "ROC , AUC for logistics regression with Gridsearch & Cross validation:",
+    "ROC , AUC for logistics regression with GridsearchCV:",
     roc_auc_score(y_test, predictions2),
     "\n",
-    "ROC , AUC forLogistic regression with Recurcisve Feature Selection & CV:",
+    "ROC , AUC forLogistic regression with RFECV:",
     roc_auc_score(y_test, predictions3),
     "\n",
 )
 
 
-# ## Testing the performance of ensemble models - `Random Forest and Xgboost models`
-
-
-# Using sklearn Pipeline package and transformers.
-from sklearn.ensemble import RandomForestClassifier
-from xgboost import XGBClassifier
+#Testing the performance of ensemble models - `Random Forest and Xgboost models`
 
 # Chains the preprocessor step with a random-forest
 ml_pipeline2 = Pipeline(
@@ -420,17 +359,6 @@ print(confusion_matrix(y_test, pred3), "\n")
 print(classification_report(y_test, pred3))
 print("\n ROC , AUC for xgboost model ", np.round(roc_auc_score(y_test, pred3), 2))
 
-
-# ### Tuning the most optimal model
-#  scale_pos_weight=0.16
-#
-#   = count class 1/countclass 0
-#   =994/6064
-#
-#  To penalize the model heavily when it misclassifies Class 0— the  `scale_pos_weight` should set this value to less than 1.
-#
-
-
 # tuning the most optimal model
 
 ml_pipeline4 = Pipeline(
@@ -462,15 +390,12 @@ print(classification_report(y_test, pred4))
 print("\n ROC , AUC for tuned xgboost model", np.round(roc_auc_score(y_test, pred4), 2))
 
 # select best model for the imblamnce data.
-import joblib
+
 
 joblib.dump(best_pipeline, "../models/random_forest_model.joblib")
 joblib.dump(ml_pipeline3, "../models/xgb_model2.joblib")
 
-# ## Defining custom threshold based on business logic requirement.
-
-
-# tuning the most optimal model
+#Defining custom threshold based on business logic requirement.
 ml_pipeline5 = Pipeline(
     [
         ("preprocessor", preprocessor),
@@ -516,23 +441,18 @@ print(confusion_matrix(y_test, y_pred_custom), "\n")
 print(classification_report(y_test, y_pred_custom))
 print("\n ROC , AUC for final xgboost model ", np.round(roc_auc_score(y_test, y_pred_custom), 2))
 
-import custom_model
+
 
 print("Module location:", custom_model.__file__)
 print("Available names:", dir(custom_model))
 
-import importlib
 
-import custom_model
 
 importlib.reload(custom_model)
 print(dir(custom_model))
-
-from custom_model import ThresholdXGBClassifier
-
 print("Import successful!")
 
-import joblib
+
 
 # Wrap trained pipeline
 final_model = ThresholdXGBClassifier(trained_pipeline=ml_pipeline5, threshold=0.40)
