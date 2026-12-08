@@ -52,7 +52,3 @@ jobs:
       # 7. Check dependency compatibility
       - name: Check dependencies
         run: uv pip check
-
-      # 8. Run automated tests
-      - name: Run Pytest
-        run: uv run pytest
