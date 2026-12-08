@@ -28,7 +28,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version-file: "3.14"
+          python-version: "3.14"
 
       # 3. Install uv
       - name: Install uv
