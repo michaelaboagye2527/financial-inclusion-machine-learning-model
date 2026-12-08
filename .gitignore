@@ -1,6 +1,7 @@
 
 # Directories to ignore
 data/
+
 image/
 
 # Python cache files
