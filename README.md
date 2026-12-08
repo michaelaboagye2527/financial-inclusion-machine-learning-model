@@ -286,12 +286,19 @@ Example response shape:
 
 
 
-### Web interface (Streamlit) -- ADD MORE CONTEXT
+### Web Interface (Streamlit)
 
-- The interface should make it easy to enter respondent information,
-  submit a request, and understand the returned prediction. 
+The application provides an interactive web interface built with **Streamlit**, allowing users to interact with the trained machine learning model without writing or executing code.
 
-- It should explain that the result is an estimate and should not imply that an
-  individual is financially trustworthy or eligible for credit based
-  solely on this model.
+The interface is designed to make the prediction process straightforward and user-friendly. Users can:
+
+- **Enter respondent information:** Provide the required demographic, socioeconomic, and financial information through structured input fields.
+- **Submit prediction requests:** Send the completed information to the backend API for processing and prediction.
+- **View prediction results:** Receive the model's prediction on the likelihood of an individual having or accessing a bank account.
+- **Understand prediction confidence:** View the prediction probability to gain additional insight into the model's estimated outcome.
+- **Interpret results easily:** See clear explanations of the returned prediction rather than having to interpret raw model outputs.
+
+The Streamlit frontend communicates with the FastAPI backend, which handles input validation, loads the trained model, and returns the prediction response.
+
+**Responsible Use:** The model provides estimates based on patterns learned from historical data. Its predictions should be interpreted as decision-support information, not definitive conclusions about an individual's financial circumstances. In particular, a prediction must not be treated as a measure of financial trustworthiness, creditworthiness, or automatic eligibility for financial services. Human judgment and additional relevant information should always be considered.
 
