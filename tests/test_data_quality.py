@@ -1,4 +1,3 @@
-
 """Data quality tests for the financial inclusion datasets."""
 
 from pathlib import Path
@@ -48,9 +47,7 @@ def test_required_columns_exist(dataset_name, train_data, test_data):
 
     missing_columns = set(REQUIRED_COLUMNS) - set(dataset.columns)
 
-    assert not missing_columns, (
-        f"{dataset_name} dataset is missing columns: {missing_columns}"
-    )
+    assert not missing_columns, f"{dataset_name} dataset is missing columns: {missing_columns}"
 
 
 @pytest.mark.parametrize("dataset_name", ["train", "test"])
@@ -69,18 +66,14 @@ def test_no_missing_values(dataset_name, train_data, test_data):
 def test_no_duplicate_rows(dataset_name, train_data, test_data):
     dataset = train_data if dataset_name == "train" else test_data
 
-    assert not dataset.duplicated().any(), (
-        f"{dataset_name} dataset contains duplicate rows"
-    )
+    assert not dataset.duplicated().any(), f"{dataset_name} dataset contains duplicate rows"
 
 
 @pytest.mark.parametrize("dataset_name", ["train", "test"])
 def test_valid_countries(dataset_name, train_data, test_data):
     dataset = train_data if dataset_name == "train" else test_data
 
-    assert set(dataset["country"].dropna().unique()).issubset(
-        VALID_COUNTRIES
-    )
+    assert set(dataset["country"].dropna().unique()).issubset(VALID_COUNTRIES)
 
 
 @pytest.mark.parametrize("dataset_name", ["train", "test"])
@@ -112,9 +105,7 @@ def test_valid_respondent_age(dataset_name, train_data, test_data):
 def test_valid_cellphone_access(dataset_name, train_data, test_data):
     dataset = train_data if dataset_name == "train" else test_data
 
-    assert set(dataset["cellphone_access"].dropna().unique()).issubset(
-        VALID_BINARY_VALUES
-    )
+    assert set(dataset["cellphone_access"].dropna().unique()).issubset(VALID_BINARY_VALUES)
 
 
 def test_training_target_exists(train_data):
@@ -122,9 +113,7 @@ def test_training_target_exists(train_data):
 
 
 def test_valid_training_target(train_data):
-    assert set(train_data["bank_account"].dropna().unique()).issubset(
-        {"Yes", "No"}
-    )
+    assert set(train_data["bank_account"].dropna().unique()).issubset({"Yes", "No"})
 
 
 def test_test_dataset_has_no_target(test_data):

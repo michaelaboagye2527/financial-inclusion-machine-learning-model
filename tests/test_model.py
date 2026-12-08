@@ -1,4 +1,3 @@
-
 """Tests for the financial inclusion XGBoost model."""
 
 import sys
@@ -95,9 +94,7 @@ def test_classification_threshold_is_applied(model, sample_input):
 
     probabilities = model.predict_proba(sample_input)[:, 1]
 
-    expected_predictions = (
-        probabilities >= model.threshold
-    ).astype(int)
+    expected_predictions = (probabilities >= model.threshold).astype(int)
 
     actual_predictions = model.predict(sample_input)
 

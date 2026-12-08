@@ -1,4 +1,3 @@
-
 """API quality tests for the financial inclusion ML application."""
 
 import pytest
@@ -13,6 +12,7 @@ def client():
     """Create a test client for the FastAPI application."""
     with TestClient(app) as test_client:
         yield test_client
+
 
 @pytest.fixture
 def valid_payload():

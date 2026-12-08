@@ -112,7 +112,4 @@ def predict(data: PredictionRequest):
         }
 
     except Exception as e:
-        raise HTTPException(
-            status_code=500,
-            detail="Prediction failed"
-        ) from e
+        raise HTTPException(status_code=500, detail="Prediction failed") from e
