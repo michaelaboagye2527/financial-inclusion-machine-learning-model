@@ -12,3 +12,10 @@ __pycache__/
 
 # IDE settings
 .vscode/
+
+# Dataset
+data/manifest-e268f67161c155de502276443b494f7c20250311-22142-1qdfioo.json
+data/SampleSubmission.csv
+data/Test.csv
+data/Train.csv
+data/VariableDefinitions.csv
