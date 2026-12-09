@@ -1,9 +1,13 @@
 import requests
 import streamlit as st
+import os
 
 st.set_page_config(page_title="Financial Inclusion Predictor", layout="wide")
 
-API_URL = "http://localhost:8000/predict"
+API_URL = os.getenv(
+    "API_URL",
+    "http://localhost:8000/predict",
+)
 
 # Page title
 st.title("Financial Inclusion Prediction")
