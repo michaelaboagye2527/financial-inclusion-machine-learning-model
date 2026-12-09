@@ -592,7 +592,7 @@ Potential improvements include:
 
 ## Author
 
-**Michael Ohene Aboagye**
+**Michael O. Aboagye**
 
 GitHub: https://github.com/michaelaboagye2527
 
