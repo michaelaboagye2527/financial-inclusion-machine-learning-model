@@ -1,145 +1,127 @@
-# Financial Inclusion Machine Learning Model Application
+# Financial Inclusion Machine Learning Application
 
-A production-oriented machine learning application that predicts whether an individual is likely to have a bank account using demographic, household, location, and socioeconomic information.
-
-The application combines a trained XGBoost classification model, a FastAPI prediction backend, and a Streamlit frontend. It is containerized with Docker and Docker Compose, with versioned images published to Docker Hub.
+A machine learning application that predicts whether an individual is likely to have a bank account, using demographic, household, location, and socioeconomic information from survey data.
 
 ## Table of Contents
 
 - [Project Overview](#project-overview)
 - [Objectives](#objectives)
-- [System Architecture](#system-architecture)
+- [Project Workflow](#project-workflow)
+- [Dataset Description](#dataset-description)
+- [Target Variable](#target-variable)
 - [Technology Stack](#technology-stack)
 - [Project Structure](#project-structure)
-- [Model Development](#model-development)
-- [Model Evaluation](#model-evaluation)
-- [API and Web Application](#api-and-web-application)
 - [Getting Started](#getting-started)
-- [Dockerization](#dockerization)
-- [Docker Hub Images](#docker-hub-images)
-- [Testing](#testing)
-- [CI/CD](#cicd)
-- [Responsible Use and Limitations](#responsible-use-and-limitations)
-- [Project Status](#project-status)
+- [Model Development Workflow](#model-development-workflow)
+- [API and Web Application](#api-and-web-application)
+- [Docker Deployment](#docker-deployment)
+- [Testing and Code Quality](#testing-and-code-quality)
+- [Responsible Use](#responsible-use)
 - [Future Improvements](#future-improvements)
-- [Author](#author)
 
 ## Project Overview
 
-Access to formal financial services plays an important role in economic participation and financial security. However, many individuals remain outside the formal banking system.
+Access to formal financial services can help individuals save securely, manage financial risks, and participate in economic opportunities. However, some people remain outside the formal banking system.
 
-This project develops a machine learning application that predicts bank account ownership using survey information, including demographic characteristics, household information, education, employment, and access to mobile phones.
+This project builds a machine learning application that predicts bank account ownership from survey information. It packages the selected model in a reusable application with a FastAPI backend, Streamlit frontend, Docker containerization, automated testing, and CI/CD quality checks.
 
-The project goes beyond model development by implementing an application that makes the trained model accessible through an API and a user-friendly web interface.
-
-The application follows a production-oriented workflow involving model development, API development, automated testing, containerization, and image publishing.
+The project can support analysis of financial inclusion patterns and help inform the design of accessible financial products. A prediction is an estimate, not proof of a person's financial status or creditworthiness.
 
 ## Objectives
 
-- Explore and prepare financial inclusion survey data.
-- Develop and evaluate classification models.
-- Build a reusable machine learning prediction pipeline.
-- Expose predictions through a REST API using FastAPI.
-- Develop an interactive frontend using Streamlit.
-- Validate incoming prediction requests using Pydantic.
+- Explore and prepare survey data for machine learning.
+- Train and compare multiple classification algorithms.
+- Select a model using appropriate evaluation metrics.
+- Save the trained model and preprocessing steps for reuse.
+- Expose predictions through a REST API.
+- Provide a web interface for submitting input data and viewing predictions.
 - Containerize the application using Docker.
-- Manage multiple application services using Docker Compose.
-- Publish versioned Docker images to Docker Hub.
-- Implement automated testing and CI/CD practices.
+- Automate quality checks and testing using GitHub Actions.
+- Prepare the application for cloud deployment.
 
-## System Architecture
+## Project Workflow
 
-The application uses a two-service architecture.
+1. **Data preparation:** Inspect the dataset, validate data types, handle missing values, and prepare features.
+2. **Exploratory data analysis:** Investigate distributions and relationships between input variables and the target.
+3. **Model building:** Train and compare suitable classification algorithms.
+4. **Model evaluation:** Compare performance using appropriate classification metrics.
+5. **Model persistence:** Save the fitted model and preprocessing pipeline for inference.
+6. **API development:** Build an endpoint that validates input and returns predictions.
+7. **Web interface:** Provide a user-friendly interface for submitting inputs and viewing results.
+8. **Containerization:** Package the application and its dependencies using Docker.
+9. **CI/CD:** Automate tests and code-quality checks.
+10. **Deployment:** Prepare the application for cloud hosting and operational monitoring.
 
-```text
-                  USER
-                    |
-                    v
-          STREAMLIT FRONTEND
-             Port 8501
-                    |
-                    | HTTP Request
-                    v
-             FASTAPI BACKEND
-                Port 8000
-                    |
-                    v
-          INPUT VALIDATION
-              Pydantic
-                    |
-                    v
-          TRAINED XGBOOST MODEL
-             xgb_model3.joblib
-                    |
-                    v
-           PREDICTION RESPONSE
-                    |
-                    v
-          STREAMLIT FRONTEND
-                    |
-                    v
-             USER RESULTS
-```
+## Dataset Description
 
-### Application services
+The dataset contains survey-level information about respondents, including country, survey year, household characteristics, cellphone access, education, and employment.
 
-**1. FastAPI Backend**
+**Dataset source:** [Financial Inclusion in Africa – Zindi](https://zindi.world/competitions/financial-inclusion-in-africa)
 
-- Loads the trained XGBoost model.
-- Accepts prediction requests through the `/predict` endpoint.
-- Validates incoming data using Pydantic.
-- Returns the predicted class, prediction label, probabilities, and classification threshold.
+| Feature | Description |
+|---|---|
+| country | Country where the interviewee was located |
+| year | Year in which the survey was conducted |
+| uniqueid | Unique identifier for each interviewee |
+| location_type | Type of location, such as Rural or Urban |
+| cellphone_access | Whether the interviewee has cellphone access |
+| household_size | Number of people living in the household |
+| age_of_respondent | Age of the interviewee |
+| gender_of_respondent | Gender recorded for the interviewee |
+| relationship_with_head | Relationship to the head of the household |
+| marital_status | Marital status recorded in the survey |
+| education_level | Highest level of education recorded |
+| job_type | Employment or income category |
 
-**2. Streamlit Frontend**
+### Data quality checks
 
-- Provides an interactive form for entering respondent information.
-- Sends prediction requests to the FastAPI backend.
-- Displays the predicted bank account ownership class.
-- Displays prediction probabilities and the classification threshold.
+Before training, check:
 
-**3. Docker**
+- Missing values and unexpected categories.
+- Duplicate records and uniqueness of `uniqueid`.
+- Valid ranges for age and household size.
+- Inconsistent labels, spelling, and capitalization.
+- Target-class distribution and possible class imbalance.
+- Whether the split strategy could introduce data leakage.
 
-- Packages the backend and frontend into separate images.
-- Provides consistent application environments.
-- Uses Docker Compose to manage both services.
-- Enables the application to run on different machines without manually installing project dependencies.
+## Target Variable
+
+The prediction target is whether a respondent has a bank account.
+
+This is treated as a binary classification problem. The model returns a predicted class and associated probabilities.
 
 ## Technology Stack
 
 | Category | Technologies |
 |---|---|
-| Programming language | Python 3.14 |
-| Data manipulation | Pandas, NumPy |
-| Machine learning | Scikit-learn, XGBoost |
-| Model persistence | Joblib |
-| API development | FastAPI, Uvicorn |
-| Data validation | Pydantic |
-| Frontend | Streamlit |
+| Programming language | Python |
+| Data analysis | pandas, NumPy |
+| Machine learning | scikit-learn, XGBoost |
+| Model persistence | joblib |
+| API | FastAPI, Uvicorn |
+| Web interface | Streamlit |
+| Containerization | Docker, Docker Compose |
 | Dependency management | uv |
-| Testing | Pytest, HTTPX |
+| Testing | pytest, pytest-cov, HTTPX |
 | Code quality | Ruff |
-| Containerization | Docker |
-| Container orchestration | Docker Compose |
-| Container registry | Docker Hub |
-| Version control | Git, GitHub |
 | CI/CD | GitHub Actions |
+| Version control | Git, GitHub |
 
 ## Project Structure
 
-A suggested repository layout is shown below. Adjust it to match your implementation.
-
-``` text
+```text
 project_financial_inclusion/
 │
+├── .github/
+│   └── workflows/
+│       └── quality-checks.yml
+│
 ├── api/
-│   ├── __pycache__/
-│   ├── backend/
-|
-│── data/
+│   ├── backend.py
+│   └── Dockerfile
 │
 ├── frontend/
 │   ├── images/
-│   │   └── banner1.png
 │   ├── app.py
 │   └── Dockerfile
 │
@@ -148,438 +130,356 @@ project_financial_inclusion/
 │   ├── xgb_model2.joblib
 │   └── xgb_model3.joblib
 │
-├── scripts/
-│
 ├── training/
 │   ├── custom_model.py
 │   └── financial-inclusion-machine-learning-model-v2.ipynb
 │
-├── .gitignore
+├── tests/
+│   ├── test_api.py
+│   ├── test_data_quality.py
+│   └── test_model.py
 │
+├── .github/
+│   └── workflows/
+│
+├── .dockerignore
+├── .gitignore
+├── docker-compose.yml
+├── docker-compose.prod.yml
+├── pyproject.toml
+├── uv.lock
 └── README.md
 ```
 
-## Model Development
-
-The project uses supervised machine learning to solve a binary classification problem.
-
-The target variable represents whether an individual has a bank account.
-
-### Model development workflow
-
-1. Data exploration and understanding.
-2. Data quality assessment and validation.
-3. Feature preparation and preprocessing.
-4. Model training and experimentation.
-5. Hyperparameter tuning and model evaluation.
-6. Selection and persistence of the trained model.
-7. Integration of the trained model into the FastAPI backend.
-
-### Models experimented with
-
-- Logistic Regression
-- Random Forest
-- XGBoost
-
-The currently deployed model artifact is:
-
-`models/xgb_model3.joblib`
-
-A custom `ThresholdXGBClassifier` wrapper is used to apply a classification threshold of `0.40`.
-
-### Classification threshold
-
-The application uses a threshold of 0.40 when converting predicted probabilities into binary predictions.
-
-This means that the model uses its configured threshold rather than relying on the default classification threshold of 0.50.
-
-## Model Evaluation
-
-The project considers multiple classification metrics rather than relying exclusively on accuracy.
-
-| Model / Experiment | F1-score | Recall | ROC-AUC |
-|---|---:|---:|---:|
-| Logistic Regression baseline | 0.50 | 0.75 | 0.77 |
-| Final XGBoost experiment | 0.52 | — | 0.70 |
-
-The final XGBoost experiment improved the F1-score compared with the Logistic Regression baseline, although its ROC-AUC was lower.
-
-The choice of classification threshold and evaluation metric should therefore be considered in the context of the application's objectives and the consequences of false predictions.
-
-## API and Web Application
-
-### FastAPI Backend
-
-The backend is implemented in:
-
-`api/backend.py`
-
-It exposes the following endpoints:
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/` | API health check |
-| POST | `/predict` | Generate a bank account ownership prediction |
-
-API documentation is available through Swagger UI:
-
-`http://localhost:8000/docs`
-
-### Input validation
-
-Pydantic validates incoming prediction requests.
-
-Validation includes:
-
-- Allowed countries: Rwanda, Tanzania, Kenya, Uganda.
-- Survey years: 2016, 2017, 2018.
-- Valid categorical values for respondent information.
-- Household size between 1 and 21.
-- Respondent age between 16 and 100.
-- Rejection of unexpected additional input fields.
-
-### Prediction response
-
-The API returns:
-
-```json
-{
-  "prediction": 1,
-  "prediction_label": "Has a bank account",
-  "probabilities": {
-    "has_bank_account": 0.75,
-    "no_bank_account": 0.25
-  },
-  "classification_threshold": 0.40
-}
-```
-
-The values above are illustrative.
-
-### Streamlit Frontend
-
-The frontend is implemented in:
-
-`frontend/app.py`
-
-Users can enter respondent information through an interactive form and submit it for prediction.
-
-The application displays:
-
-- Predicted classification.
-- Human-readable prediction label.
-- Probability of having a bank account.
-- Probability of not having a bank account.
-- Classification threshold.
-
-The frontend communicates with the backend through an environment-configurable API URL.
-
 ## Getting Started
+
+### Prerequisites
+
+Install the following tools:
+
+- Python 3.14
+- uv
+- Git
 
 ### 1. Clone the repository
 
-``` bash
+```bash
 git clone https://github.com/michaelaboagye2527/financial-inclusion-machine-learning-model.git
 
 cd financial-inclusion-machine-learning-model
 ```
 
+### 2. Install uv
 
-If uv is not installed, follow the official installation instructions:
-
-https://docs.astral.sh/uv/getting-started/installation/
-
-### 3. Install project dependencies
+If uv is not installed:
 
 ```bash
-uv sync --locked
+pip install uv
 ```
 
-This creates the virtual environment and installs dependencies from the project configuration and lockfile, including development dependencies.
+### 3. Install dependencies
 
-### 4. Run the FastAPI backend
+```bash
+uv sync
+```
 
-Open a terminal from the project root:
+This creates a virtual environment and installs the dependencies specified in `pyproject.toml` and `uv.lock`.
+
+### 4. Run the application locally
+
+Start the FastAPI backend:
 
 ```bash
 uv run uvicorn api.backend:app --reload
 ```
 
-Backend URL:
-
-`http://localhost:8000`
-
-API documentation:
-
-`http://localhost:8000/docs`
-
-### 5. Run the Streamlit frontend
-
-Open another terminal from the project root:
+In a separate terminal, start the Streamlit frontend:
 
 ```bash
 uv run streamlit run frontend/app.py
 ```
 
-Frontend URL:
+Access the applications:
 
-`http://localhost:8501`
+- Streamlit: http://localhost:8501
+- FastAPI documentation: http://localhost:8000/docs
 
-## Dockerization
+## Model Development Workflow
 
-The application is containerized using Docker, with separate images for the backend and frontend.
+### Preprocessing
 
-### Docker architecture
+The project uses a reproducible preprocessing workflow. Typical steps include:
 
-| Service | Responsibility | Port |
-|---|---|---|
-| Backend | FastAPI prediction API | 8000 |
-| Frontend | Streamlit user interface | 8501 |
+- Separating the target from input features.
+- Splitting data into training and test sets.
+- Handling missing numerical and categorical values.
+- Encoding categorical variables.
+- Scaling numerical features where required.
+- Keeping preprocessing and the estimator together in a machine learning pipeline.
 
-### Docker configuration files
+Transformations should be fitted on training data only and reused during validation, testing, and inference.
 
-The project includes:
+### Candidate algorithms
 
-- `api/Dockerfile` – builds the FastAPI backend image.
-- `frontend/Dockerfile` – builds the Streamlit frontend image.
-- `docker-compose.yml` – builds and runs the application locally.
-- `docker-compose.prod.yml` – pulls and runs published Docker Hub images.
-- `.dockerignore` – excludes unnecessary files from Docker build contexts.
+Candidate algorithms explored include:
 
-### Build Docker images locally
+- Logistic Regression
+- Decision Tree Classifier
+- Random Forest Classifier
+- Gradient boosting models, including XGBoost
 
-From the project root:
+### Evaluation
 
-```bash
-docker compose build
+The project considers several classification metrics:
+
+- **Precision:** Proportion of positive predictions that are correct.
+- **Recall:** Proportion of actual positive cases correctly identified.
+- **F1-score:** Harmonic mean of precision and recall.
+- **ROC-AUC:** Measures how well the model ranks positive cases above negative cases.
+- **Confusion matrix:** Summarizes correct and incorrect classifications.
+- **Accuracy:** Overall proportion of correct predictions.
+
+The final model selection should consider the evaluation results and the consequences of different classification errors, rather than accuracy alone.
+
+### Model persistence
+
+The selected fitted model and preprocessing pipeline are saved using `joblib` for reuse during inference.
+
+Only trusted model artifacts should be loaded because formats such as pickle and joblib can execute code when loading untrusted files.
+
+## API and Web Application
+
+### FastAPI Backend
+
+The backend is developed using FastAPI and provides a REST API for making predictions.
+
+The main endpoint is:
+
+```text
+POST /predict
 ```
 
-### Start the application
+The API:
 
-```bash
-docker compose up -d
+- Accepts respondent information through a validated request schema.
+- Checks required fields, data types, and permitted categories.
+- Loads the trained machine learning model.
+- Generates a prediction and class probabilities.
+- Returns the prediction result as JSON.
+
+API documentation is available at:
+
+```text
+http://localhost:8000/docs
 ```
 
-### Check running containers
+Example response:
+
+```json
+{
+  "prediction": 0,
+  "prediction_label": "Does not have a bank account",
+  "probabilities": {
+    "has_bank_account": 0.0221,
+    "no_bank_account": 0.9779
+  },
+  "classification_threshold": 0.4
+}
+```
+
+*The probability values above are illustrative.*
+
+### Streamlit Frontend
+
+The application provides an interactive web interface built with Streamlit.
+
+Users can:
+
+- **Enter respondent information:** Provide demographic, household, and socioeconomic information through structured input fields.
+- **Submit prediction requests:** Send completed information to the backend API.
+- **View prediction results:** See the model's predicted outcome.
+- **Understand prediction probabilities:** View the estimated probabilities for both classes.
+- **Interpret results:** Receive clearly presented outputs rather than raw model responses.
+
+The Streamlit frontend communicates with the FastAPI backend, which validates the inputs, loads the trained model, and returns the prediction response.
+
+## Docker Deployment
+
+The application is containerized using Docker. Docker packages the application code, Python dependencies, and runtime environment into containers, making the application easier to run consistently across different environments.
+
+The project uses two separate Docker images:
+
+- **Backend image:** Runs the FastAPI prediction service.
+- **Frontend image:** Runs the Streamlit web application.
+
+### 1. Prerequisites
+
+Install:
+
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+- Docker Compose (included with modern Docker Desktop installations)
+
+Make sure Docker Desktop is running before executing the commands below.
+
+### 2. Build and run locally with Docker Compose
+
+From the project root directory, run:
+
+```bash
+docker compose up --build -d
+```
+
+This command:
+
+- Builds the backend and frontend Docker images.
+- Creates the application containers.
+- Starts both services.
+- Runs the backend health check before starting the frontend.
+
+Check the running containers:
 
 ```bash
 docker compose ps
 ```
 
-### View application logs
+View application logs:
 
 ```bash
 docker compose logs -f
 ```
 
-### Stop the application
+Access the application:
+
+| Service | Local URL |
+|---|---|
+| Streamlit frontend | http://localhost:8501 |
+| FastAPI backend | http://localhost:8000 |
+| API documentation | http://localhost:8000/docs |
+
+### 3. Stop the application
+
+To stop and remove the containers and default Compose network:
 
 ```bash
 docker compose down
 ```
 
-### Access the containerized application
+The Docker images are not removed by this command.
 
-**Streamlit Frontend:**
+### 4. Docker Hub images
 
-http://localhost:8501
+The application images are published under the following Docker Hub repositories:
 
-**FastAPI Documentation:**
+| Component | Docker Hub image |
+|---|---|
+| Backend | `michaelaboagye2527/financial-inclusion-backend:v1.0.0` |
+| Frontend | `michaelaboagye2527/financial-inclusion-frontend:v1.0.0` |
 
-http://localhost:8000/docs
+Docker Hub repositories:
 
-### Production deployment using Docker Compose
+- [Backend image](https://hub.docker.com/r/michaelaboagye2527/financial-inclusion-backend)
+- [Frontend image](https://hub.docker.com/r/michaelaboagye2527/financial-inclusion-frontend)
 
-The production Compose configuration uses the published Docker Hub images instead of building images locally.
+### 5. Run using published Docker Hub images
 
-Pull the images:
+The project includes a separate `docker-compose.prod.yml` file configured to pull the published images instead of building them locally.
+
+Run:
 
 ```bash
 docker compose -f docker-compose.prod.yml pull
 ```
 
-Start the application:
+Then start the application:
 
 ```bash
 docker compose -f docker-compose.prod.yml up -d
 ```
 
-Verify the containers:
+Check the services:
 
 ```bash
 docker compose -f docker-compose.prod.yml ps
 ```
 
-View production logs:
+Access the application:
 
-```bash
-docker compose -f docker-compose.prod.yml logs -f
-```
+- Streamlit: http://localhost:8501
+- FastAPI documentation: http://localhost:8000/docs
 
-Stop the production containers:
+To stop the production Compose deployment:
 
 ```bash
 docker compose -f docker-compose.prod.yml down
 ```
 
-The frontend communicates with the backend through Docker Compose service discovery:
+**Note:** These commands run the application locally using the published images. They do not make the application publicly accessible on the internet. Public access requires deployment to a suitable hosting platform.
 
-`http://backend:8000/predict`
+### 6. Docker configuration files
 
-The backend also has a health check, and the frontend waits for the backend to become healthy before starting.
+| File | Purpose |
+|---|---|
+| `api/Dockerfile` | Defines how the FastAPI backend image is built. |
+| `frontend/Dockerfile` | Defines how the Streamlit frontend image is built. |
+| `docker-compose.yml` | Builds and runs both services locally. |
+| `docker-compose.prod.yml` | Pulls and runs the published Docker Hub images. |
+| `.dockerignore` | Excludes unnecessary files from the Docker build context. |
 
-## Docker Hub Images
+The frontend connects to the backend through the Docker Compose service name:
 
-The application images are published to Docker Hub under the following repositories.
-
-### Backend Image
-
-Repository:
-
-https://hub.docker.com/r/michaelaboagye2527/financial-inclusion-backend
-
-Image:
-
-```bash
-docker pull michaelaboagye2527/financial-inclusion-backend:v1.0.0
+```text
+http://backend:8000/predict
 ```
 
-### Frontend Image
+This allows the containers to communicate over the Compose network without relying on `localhost` inside the frontend container.
 
-Repository:
+## Testing and Code Quality
 
-https://hub.docker.com/r/michaelaboagye2527/financial-inclusion-frontend
+The project uses pytest for automated testing and Ruff for code quality checks.
 
-Image:
-
-```bash
-docker pull michaelaboagye2527/financial-inclusion-frontend:v1.0.0
-```
-
-### Published image versions
-
-| Image | Version |
-|---|---|
-| Financial Inclusion Backend | `v1.0.0` |
-| Financial Inclusion Frontend | `v1.0.0` |
-
-These images can be pulled and run on another machine with Docker installed.
-
-Docker Hub profile:
-
-https://hub.docker.com/u/michaelaboagye2527
-
-## Testing
-
-The project uses Pytest for automated testing.
-
-Tests are organized into:
-
-| Test file | Purpose |
-|---|---|
-| `tests/test_api.py` | API endpoint and request validation tests |
-| `tests/test_data_quality.py` | Data quality validation tests |
-| `tests/test_model.py` | Model-related tests |
-
-Run the complete test suite:
+Run the tests:
 
 ```bash
 uv run pytest
 ```
 
-Run tests with coverage:
-
-```bash
-uv run pytest --cov
-```
-
-Run Ruff linting:
+Run Ruff lint checks:
 
 ```bash
 uv run ruff check .
 ```
 
-Check formatting:
+Check code formatting:
 
 ```bash
 uv run ruff format --check .
 ```
 
-## CI/CD
+The GitHub Actions workflow automates quality checks when changes are pushed or pull requests are opened against the configured branches.
 
-The project uses GitHub Actions to automate software quality checks.
+## Responsible Use
 
-The workflow includes:
+The model provides estimates based on patterns learned from historical survey data.
 
-- Python environment setup.
-- uv dependency installation.
-- Locked dependency verification.
-- Ruff linting and formatting checks.
-- Automated testing with Pytest.
+Its predictions should be interpreted as decision-support information, not definitive conclusions about an individual's financial circumstances.
 
-The objective is to identify code quality and testing issues before changes are integrated into the main project.
-
-## Responsible Use and Limitations
-
-The model produces statistical estimates based on the information supplied. Its predictions should be interpreted carefully.
-
-- A prediction is not proof that an individual has or does not have a bank account.
-- The output should not independently determine creditworthiness, loan eligibility, or access to financial services.
-- Survey data may contain sampling limitations, missing information, and historical biases.
-- Model performance may vary across countries, demographic groups, and time periods.
-- Further evaluation and monitoring are necessary before real-world financial decision-making applications.
-- Personally identifiable or confidential information should not be submitted without appropriate privacy and security safeguards.
-
-## Project Status
-
-### Completed
-
--  Data exploration and machine learning experimentation.
--  Classification model development.
--  Trained model persistence using Joblib.
--  Custom classification threshold implementation.
--  FastAPI prediction backend.
--  Pydantic request validation.
--  Streamlit frontend.
--  Prediction probability display.
--  uv dependency management and lockfile.
--  Automated test suite.
--  GitHub Actions quality checks.
--  Backend Dockerfile.
--  Frontend Dockerfile.
--  Docker Compose configuration.
--  Separate backend and frontend Docker images.
--  Docker Hub image publishing.
--  Production Docker Compose configuration.
--  Successful container startup and application verification.
-
-### Future deployment and improvements
-
--  Deploy the application to a public cloud hosting platform.
--  Establish a permanent public application URL.
--  Optimize Docker image sizes.
--  Introduce model monitoring and data drift detection.
--  Improve model evaluation across demographic and geographic groups.
--  Implement a more comprehensive production monitoring strategy.
+A prediction must not be treated as a measure of financial trustworthiness, creditworthiness, or automatic eligibility for financial services. Human judgment and additional relevant information should always be considered.
 
 ## Future Improvements
 
 Potential improvements include:
 
-1. **Model monitoring:** Monitor prediction performance and identify data or concept drift.
-2. **Model versioning:** Introduce MLflow for experiment tracking, model registry, and model lifecycle management.
-3. **Docker optimization:** Reduce image sizes and improve build efficiency.
-4. **Cloud deployment:** Deploy the containerized application to a cloud environment.
-5. **CI/CD enhancement:** Automate Docker image builds, tagging, and publishing through GitHub Actions.
-6. **Observability:** Introduce structured logging, application monitoring, and operational metrics.
-7. **Model evaluation:** Improve validation and assess performance across relevant population groups.
+- Optimizing Docker image sizes and build efficiency.
+- Deploying the containerized application to Google Cloud.
+- Introducing model performance and data drift monitoring.
+- Adding model experiment tracking with MLflow.
+- Improving API observability and logging.
+- Implementing more comprehensive integration and end-to-end tests.
+- Establishing a complete automated build and deployment pipeline.
 
 ## Author
 
 **Michael Ohene Aboagye**
 
-GitHub: https://github.com/michaelaboagye2527
-
-Project Repository:
-
-https://github.com/michaelaboagye2527/financial-inclusion-machine-learning-model
+- GitHub: [michaelaboagye2527](https://github.com/michaelaboagye2527)
+- Project repository: [Financial Inclusion Machine Learning Application](https://github.com/michaelaboagye2527/financial-inclusion-machine-learning-model)
