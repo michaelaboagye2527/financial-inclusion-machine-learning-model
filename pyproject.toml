@@ -24,6 +24,9 @@ dev = [
     "httpx",
     "ruff",
 ]
+mlflow = [
+    "mlflow>=3.18.1",
+]
 
 [tool.uv]
 package = false
