@@ -494,5 +494,5 @@ Potential areas for further development include:
 Machine Learning | AI Systems | Data Engineering
 
 - GitHub: [michaelaboagye2527](https://github.com/michaelaboagye2527)
-- LinkedIn: [Michael Ohene Aboagye](https://www.linkedin.com/)
+- LinkedIn: [Michael Ohene Aboagye](https://www.linkedin.com/michaelaboagye)
 

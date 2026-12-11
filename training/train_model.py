@@ -1,12 +1,12 @@
 
-# ============================================================
+
 # FINANCIAL INCLUSION MACHINE LEARNING PROJECT
 # Model Training, Evaluation and MLflow Experiment Tracking
-# ============================================================
 
-# ============================================================
+
+
 # 1. IMPORT LIBRARIES AND PROJECT CONFIGURATION
-# ============================================================
+
 
 import sys
 import tempfile
@@ -82,9 +82,9 @@ TEST_SIZE = 0.30
 FINAL_THRESHOLD = 0.40
 
 
-# ============================================================
+
 # 2. LOAD DATA
-# ============================================================
+
 
 train_set = pd.read_csv(DATA_DIR / "Train.csv")
 test_set = pd.read_csv(DATA_DIR / "Test.csv")
@@ -102,9 +102,9 @@ print("\nMissing values:")
 print(train_set.isnull().sum())
 
 
-# ============================================================
+
 # 3. EXPLORATORY DATA ANALYSIS
-# ============================================================
+
 
 print("\nTarget distribution:")
 print(train_set["bank_account"].value_counts())
@@ -143,9 +143,9 @@ for column in categorical_features:
     print(train_set[column].value_counts())
 
 
-# ============================================================
+
 # 4. FEATURE SELECTION AND TARGET SEPARATION
-# ============================================================
+
 
 FEATURE_COLUMNS = [
     "country",
@@ -208,9 +208,9 @@ print("Target shape:", y.shape)
 print("Target classes:", target_mapping)
 
 
-# ============================================================
+
 # 5. TRAIN-TEST SPLIT
-# ============================================================
+
 
 X_train, X_test, y_train, y_test = train_test_split(
     X,
@@ -230,9 +230,9 @@ print("\nTesting target distribution:")
 print(y_test.value_counts(normalize=True))
 
 
-# ============================================================
+
 # 6. DATA PREPROCESSING PIPELINE
-# ============================================================
+
 
 # Numerical preprocessing
 numeric_transformer = Pipeline(
@@ -270,9 +270,9 @@ preprocessor = ColumnTransformer(
 )
 
 
-# ============================================================
+
 # 7. BASELINE MODEL - LOGISTIC REGRESSION
-# ============================================================
+
 
 ml_pipeline = Pipeline(
     steps=[
@@ -296,9 +296,9 @@ print("\nBASELINE LOGISTIC REGRESSION")
 print(classification_report(y_test, predictions1))
 
 
-# ============================================================
+
 # 8. HYPERPARAMETER TUNING - GRIDSEARCHCV
-# ============================================================
+
 
 pipeline_01 = Pipeline(
     steps=[
@@ -349,9 +349,9 @@ print("Best cross-validation F1:", grid_search.best_score_)
 print(classification_report(y_test, predictions2))
 
 
-# ============================================================
+
 # 9. FEATURE SELECTION - RFECV
-# ============================================================
+
 
 cv = StratifiedKFold(
     n_splits=5,
@@ -395,9 +395,9 @@ print(
 )
 
 
-# ============================================================
+
 # 10. ENSEMBLE MODEL - RANDOM FOREST
-# ============================================================
+
 
 ml_pipeline2 = Pipeline(
     steps=[
@@ -423,9 +423,9 @@ print("\nRANDOM FOREST")
 print(classification_report(y_test, predictions4))
 
 
-# ============================================================
+
 # 11. ENSEMBLE MODEL - BASELINE XGBOOST
-# ============================================================
+
 
 ml_pipeline3 = Pipeline(
     steps=[
@@ -454,9 +454,9 @@ print("\nBASELINE XGBOOST")
 print(classification_report(y_test, predictions5))
 
 
-# ============================================================
+
 # 12. TUNED XGBOOST - CLASS WEIGHT EXPERIMENT
-# ============================================================
+
 
 ml_pipeline4 = Pipeline(
     steps=[
@@ -486,9 +486,9 @@ print("\nXGBOOST WITH SCALE_POS_WEIGHT=0.16")
 print(classification_report(y_test, predictions6))
 
 
-# ============================================================
+
 # 13. FINAL XGBOOST MODEL - CUSTOM CLASSIFICATION THRESHOLD
-# ============================================================
+
 
 ml_pipeline5 = Pipeline(
     steps=[
@@ -535,9 +535,9 @@ print(
 )
 
 
-# ============================================================
+
 # 14. REUSABLE MODEL EVALUATION FUNCTION
-# ============================================================
+
 
 def evaluate_model(
     model,
@@ -595,9 +595,9 @@ def evaluate_model(
     }
 
 
-# ============================================================
+
 # 15. REUSABLE MLFLOW EXPERIMENT TRACKING FUNCTION
-# ============================================================
+
 
 
 def track_model(
@@ -734,9 +734,9 @@ def track_model(
 
 
 
-# ============================================================
+
 # 16. TRACK ALL CANDIDATE MODELS
-# ============================================================
+
 
 candidate_models = {
     "logistic-regression-baseline": {
@@ -801,9 +801,9 @@ for model_name, configuration in candidate_models.items():
     experiment_results[model_name] = results
 
 
-# ============================================================
+
 # 17. COMPARE ALL CANDIDATE MODELS
-# ============================================================
+
 
 comparison_df = pd.DataFrame.from_dict(
     experiment_results,
@@ -826,9 +826,9 @@ comparison_df.to_csv(
 )
 
 
-# ============================================================
+
 # 18. SAVE FINAL PRODUCTION MODEL
-# ============================================================
+
 
 final_model_path = MODEL_DIR / "xgb_model3.joblib"
 
@@ -841,9 +841,9 @@ print("\nFINAL MODEL SAVED")
 print("Model path:", final_model_path)
 
 
-# ============================================================
+
 # 19. FINAL MODEL EVALUATION
-# ============================================================
+
 
 final_evaluation = evaluate_model(
     model=ml_pipeline5,
