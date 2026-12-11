@@ -17,3 +17,7 @@ __pycache__/
 # IDE settings
 .vscode/
 
+# MLflow tracking data
+mlflow.db
+mlruns/
+mlartifacts/
